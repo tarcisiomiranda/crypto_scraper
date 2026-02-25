@@ -1,0 +1,22 @@
+[tools]
+python = "3.12"
+uv = "latest"
+
+[tasks.setup]
+description = "Install dependencies with uv"
+run = "uv sync"
+
+[tasks.browsers]
+description = "Install Playwright Chromium browser"
+depends = ["setup"]
+run = "ls \"$HOME\"/.cache/ms-playwright/chromium-*/chrome-linux/chrome >/dev/null 2>&1 || uv run playwright install chromium"
+
+[tasks.dev]
+description = "Run FastAPI with reload"
+depends = ["browsers"]
+run = "uv run uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000} --reload"
+
+[tasks.run]
+description = "Run FastAPI without reload"
+depends = ["browsers"]
+run = "uv run uvicorn app.main:app --host ${HOST:-0.0.0.0} --port ${PORT:-8000}"
